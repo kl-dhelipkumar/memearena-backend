@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MemeArena Realtime Test</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            padding:20px;
+        }
+
+        input{
+            margin:5px;
+            padding:8px;
+        }
+
+        button{
+            padding:8px;
+            margin:5px;
+        }
+
+        #messages{
+            margin-top:20px;
+            border:1px solid gray;
+            padding:10px;
+            min-height:200px;
+        }
+
+    </style>
+</head>
+<body>
+
+<h1>MemeArena Test Client</h1>
+
+<hr>
+
+<h2>Login</h2>
+
+<input
+        type="text"
+        id="email"
+        placeholder="Email">
+
+<input
+        type="password"
+        id="password"
+        placeholder="Password">
+
+<button onclick="login()">
+    Login
+</button>
+
+<hr>
+
+<h2>Create Room</h2>
+
+<button onclick="createRoom()">
+    Create Room
+</button>
+
+<p>
+    Current Room:
+    <span id="currentRoom">
+        NONE
+    </span>
+</p>
+
+<hr>
+
+<h2>Join Room</h2>
+
+<input
+        type="text"
+        id="roomCode"
+        placeholder="Room Code">
+
+<button onclick="joinRoom()">
+    Join Room
+</button>
+
+<hr>
+
+<h2>Realtime Chat</h2>
+
+<input
+        type="text"
+        id="sender"
+        placeholder="Sender">
+
+<input
+        type="text"
+        id="message"
+        placeholder="Message">
+
+<button onclick="sendMessage()">
+    Send Message
+</button>
+
+<hr>
+
+<h2>Messages</h2>
+
+<div id="messages"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script>
+
+    let stompClient = null;
+
+    let currentRoom = null;
+
+    connectWebSocket();
+
+    function connectWebSocket() {
+
+        const socket =
+            new SockJS('/ws');
+
+        stompClient =
+            Stomp.over(socket);
+
+        stompClient.connect(
+            {},
+            function () {
+
+                addMessage(
+                    "WebSocket Connected"
+                );
+
+                stompClient.subscribe(
+                    '/topic/chat',
+
+                    function (message) {
+
+                        const msg =
+                            JSON.parse(message.body);
+
+                        addMessage(
+                            msg.sender +
+                            ": " +
+                            msg.message
+                        );
+                    }
+                );
+            }
+        );
+    }
+
+    async function login() {
+
+        const email =
+            document.getElementById('email').value;
+
+        const password =
+            document.getElementById('password').value;
+
+        const response = await fetch(
+
+            '/users/login',
+
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type':
+                        'application/json'
+                },
+
+                body: JSON.stringify({
+
+                    email: email,
+
+                    password: password
+                })
+            }
+        );
+
+        const token =
+            await response.text();
+
+        localStorage.setItem(
+            "token",
+            token
+        );
+
+        addMessage(
+            "Login successful"
+        );
+    }
+
+    async function createRoom() {
+
+        const token =
+            localStorage.getItem("token");
+
+        const response = await fetch(
+
+            '/rooms/create',
+
+            {
+                method: 'POST',
+
+                headers: {
+                    'Authorization':
+                        'Bearer ' + token
+                }
+            }
+        );
+
+        const room =
+            await response.json();
+
+        currentRoom =
+            room.roomCode;
+
+        document.getElementById(
+            'currentRoom'
+        ).innerText =
+            currentRoom;
+
+        subscribeToRoom(currentRoom);
+
+        addMessage(
+            "Room created: "
+            + currentRoom
+        );
+    }
+
+    async function joinRoom() {
+
+        const token =
+            localStorage.getItem("token");
+
+        const roomCode =
+            document.getElementById('roomCode').value;
+
+        const response = await fetch(
+
+            '/rooms/join/' + roomCode,
+
+            {
+                method: 'POST',
+
+                headers: {
+                    'Authorization':
+                        'Bearer ' + token
+                }
+            }
+        );
+
+        const result =
+            await response.text();
+
+        addMessage(result);
+
+        if(response.ok){
+
+            currentRoom =
+                roomCode;
+
+            document.getElementById(
+                'currentRoom'
+            ).innerText =
+                currentRoom;
+
+            subscribeToRoom(roomCode);
+        }
+    }
+
+    function subscribeToRoom(roomCode) {
+
+        stompClient.subscribe(
+
+            '/topic/room/' + roomCode,
+
+            function(message) {
+
+                const msg =
+                    JSON.parse(message.body);
+
+                addMessage(
+                    "[ROOM "
+                    + msg.roomCode +
+                    "] "
+                    + msg.message
+                );
+            }
+        );
+
+        addMessage(
+            "Subscribed to room: "
+            + roomCode
+        );
+    }
+
+    function sendMessage() {
+
+        const sender =
+            document.getElementById('sender').value;
+
+        const message =
+            document.getElementById('message').value;
+
+        stompClient.send(
+
+            "/app/chat",
+
+            {},
+
+            JSON.stringify({
+
+                sender: sender,
+
+                message: message
+            })
+        );
+    }
+
+    function addMessage(message) {
+
+        const div =
+            document.createElement('div');
+
+        div.innerText =
+            message;
+
+        document
+            .getElementById('messages')
+            .appendChild(div);
+    }
+
+</script>
+
+</body>
+</html>
