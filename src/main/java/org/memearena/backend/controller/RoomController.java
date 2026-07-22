@@ -48,7 +48,14 @@ public class RoomController {
                 .getContext()
                 .getAuthentication()
                 .getName();
-        return  roomService.startGame(roomCode, email);
+        return roomService.startGame(roomCode, email);
+    }
+
+
+    @PostMapping("/{roomCode}/submit")
+    public String submit(@PathVariable String roomCode, @RequestBody List<String> texts) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+         return roomService.submit(roomCode,email,texts);
     }
 
 }

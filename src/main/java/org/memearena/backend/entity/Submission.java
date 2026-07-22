@@ -1,13 +1,14 @@
 package org.memearena.backend.entity;
 
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
+
 
 import java.util.List;
 
+@Entity
 public class Submission {
-    @id
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
@@ -25,19 +26,26 @@ public class Submission {
         this.texts = texts;
     }
 
+    public Submission() {
+
+    }
+
     public long getId() {
         return id;
     }
 
     public void setId(long id) {
+
         this.id = id;
     }
 
     public String getRoomCode() {
+
         return roomCode;
     }
 
     public void setRoomCode(String roomCode) {
+
         this.roomCode = roomCode;
     }
 
@@ -46,10 +54,12 @@ public class Submission {
     }
 
     public void setPlayerEmail(String playerEmail) {
+
         this.playerEmail = playerEmail;
     }
 
     public List<String> getTexts() {
+
         return texts;
     }
 

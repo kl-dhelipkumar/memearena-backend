@@ -2,16 +2,17 @@ package org.memearena.backend.service;
 
 import org.memearena.backend.entity.Room;
 import org.memearena.backend.entity.RoomPlayer;
+import org.memearena.backend.entity.Submission;
 import org.memearena.backend.enums.MemeType;
 import org.memearena.backend.respository.RoomPlayerRepository;
 import org.memearena.backend.respository.RoomRepository;
+import org.memearena.backend.respository.SubmissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 
 
@@ -23,6 +24,9 @@ public class RoomService {
     private RoomPlayerRepository roomPlayerRepository;
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    private SubmissionRepository submissionRepository;
 
     public Room createRoom(String ownerEmail) {
 
@@ -125,6 +129,16 @@ public class RoomService {
         };
         Random random = new Random();
         return prompts[random.nextInt(prompts.length)];
+    }
+
+    public String submit(String roomCode, String email, List<String> texts) {
+        Submission submission = new Submission();
+
+        submission.setRoomCode(roomCode);
+        submission.setPlayerEmail(email);
+        submission.setTexts(texts);
+
+        return "Submitted successfully";
     }
 }
 

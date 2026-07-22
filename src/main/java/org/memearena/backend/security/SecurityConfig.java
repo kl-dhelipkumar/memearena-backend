@@ -14,7 +14,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
         http.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth ->
-                auth.requestMatchers("/", "/index.html", "/users/register", "/users/login", "/ws/**", "/rooms/*/players")
+                auth.requestMatchers("/", "/index.html", "/app.js", "/style.css", "/users/register", "/users/login", "/ws/**", "/rooms/*/players", "/static/**", "/**/*.js", "/**/*.css", "/**/*.png", "/**/*.ico")
                         .permitAll()
                         .anyRequest().authenticated());
         http.addFilterBefore(
